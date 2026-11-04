@@ -60,9 +60,10 @@ opts = {
 
 **Theme.** Rex doesn't answer the terminal query Neovim uses to detect the
 background color. rex.nvim reads the selected light and dark theme from Rex's
-settings instead, picks one by the macOS appearance, loads its colors from the
-theme catalog in the app and passes them to `mini.base16`. It checks again
-whenever Neovim regains focus.
+settings instead, picks one by Rex's appearance setting (or macOS when set to
+Auto), loads its colors from the theme catalog in the app and passes them to
+`mini.base16`. It checks again when Rex saves its settings and whenever Neovim
+regains focus.
 
 **Navigation.** Cmd+Opt+arrows run the Rex action `nvim_focus` (also in the
 command palette as "Focus Pane or Neovim Window"). When the focused pane runs
@@ -74,9 +75,6 @@ neighboring pane, like Rex's default.
 
 - The theme catalog lives inside the Rex app, so a Rex update may move it.
   Themes imported into Rex aren't found.
-- The light or dark theme is chosen by the macOS appearance, so an appearance
-  set only in Rex isn't picked up.
-- Theme switches show up when Neovim regains focus.
 - Plain Vim, or Neovim over SSH, isn't recognized as Neovim, so the keys just
   switch Rex panes.
 - A Cmd+Opt+arrow shortcut set in the Rex app itself overrides the config.

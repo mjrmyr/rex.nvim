@@ -66,10 +66,14 @@ local function palette(source)
     }
 end
 
--- The Rex theme for the current macOS appearance and its ID. The ID is nil
+-- The Rex theme for its selected appearance and its ID. The ID is nil
 -- when Rex has no theme set, the theme when the ID isn't in the catalog.
 function M.current()
-    local dark = defaults_read("-g", "AppleInterfaceStyle") == "Dark"
+    local appearance = defaults_read("com.superlogical.rex", "Workspace.appearance")
+    if appearance ~= "light" and appearance ~= "dark" then
+        appearance = defaults_read("-g", "AppleInterfaceStyle") == "Dark" and "dark" or "light"
+    end
+    local dark = appearance == "dark"
     local id = defaults_read("com.superlogical.rex", dark and "Workspace.darkThemeID" or "Workspace.lightThemeID")
     return id and find_theme(id), id
 end
@@ -92,12 +96,42 @@ function M.apply()
     applied = id
 end
 
+local watcher
+
 function M.setup()
     M.apply()
+    local group = vim.api.nvim_create_augroup("rex.theme", { clear = true })
     -- Pick up theme or appearance switches made while Neovim was in the background.
     vim.api.nvim_create_autocmd("FocusGained", {
-        group = vim.api.nvim_create_augroup("rex.theme", { clear = true }),
+        group = group,
         callback = M.apply,
+    })
+
+    if watcher then
+        watcher:stop()
+        watcher:close()
+    end
+    -- Watch the directory because macOS replaces preference files atomically.
+    -- This also catches changes made in Rex's UI without leaving its window.
+    watcher = vim.uv.new_fs_event()
+    local started = watcher:start(vim.fn.expand("~/Library/Preferences"), {}, function(err, filename)
+        if not err and filename == "com.superlogical.rex.plist" then
+            vim.schedule(M.apply)
+        end
+    end)
+    if not started then
+        watcher:close()
+        watcher = nil
+        return
+    end
+    vim.api.nvim_create_autocmd("VimLeavePre", {
+        group = group,
+        once = true,
+        callback = function()
+            watcher:stop()
+            watcher:close()
+            watcher = nil
+        end,
     })
 end
 
