@@ -7,14 +7,19 @@ local M = {}
 
 local wincmd = { left = "h", down = "j", up = "k", right = "l" }
 
+function M.rex_session()
+    return vim.env.REX_SESSION or vim.env.REX_BLOCK
+end
+
 function M.navigate(direction)
     local win = vim.api.nvim_get_current_win()
     vim.cmd.wincmd(wincmd[direction])
-    if vim.api.nvim_get_current_win() ~= win or not vim.env.REX_SESSION then
+    local session = M.rex_session()
+    if vim.api.nvim_get_current_win() ~= win or not session then
         return
     end
 
-    vim.system({ "rex", "focus", "-s", vim.env.REX_SESSION, direction }, { text = true }, function(result)
+    vim.system({ "rex", "focus", "-s", session, direction }, { text = true }, function(result)
         if result.code ~= 0 then
             vim.schedule(function()
                 vim.notify("rex.nvim: " .. vim.trim(result.stderr), vim.log.levels.WARN)
