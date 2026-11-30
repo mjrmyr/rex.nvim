@@ -47,7 +47,7 @@ function M.check()
         return
     end
     health.ok("`rex` found")
-    if vim.env.REX_SESSION then
+    if require("rex.navigate").rex_session() then
         health.ok("Running inside Rex")
     else
         health.warn("Not running inside Rex, so navigation stops at Neovim's own windows")
